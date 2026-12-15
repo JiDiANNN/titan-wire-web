@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#302c27">
+<meta name="description" content="越过恐惧，向巨人拔刀。立体机动网页重制，挑战困难与极限模式，解锁兵长的清扫与无双作战。">
+<title>立体机动 · 人类反击作战</title>
+<link rel="icon" href="./assets/levi-portrait.png">
+<link rel="stylesheet" href="./style.css?v=6">
+<script src="./assets/sprites.js?v=6" defer></script>
+<script src="./engine.js?v=6" defer></script>
+<script src="./presentation.js?v=6" defer></script>
+<script src="./progression.js?v=6" defer></script>
+<script src="./game.js?v=6" defer></script>
+</head>
+<body>
+<main id="game" class="state-menu">
+ <canvas id="scene" aria-label="点击前方城墙或巨人发射钩索，接近后颈自动斩击"></canvas>
+ <header id="menu-header"><span>立体机动<small>HUMANITY STRIKES BACK</small></span><button id="sound" class="icon" aria-label="关闭音效" aria-pressed="true">♪</button></header>
+ <section id="hud" class="hidden" aria-label="游戏状态">
+  <img class="armin" src="./assets/armin.png" alt="阿尔敏" draggable="false">
+  <div class="vitals"><div id="hearts" aria-label="5 点生命"></div><div id="stars" aria-label="无双蓄力"></div><small id="hud-mode">普通模式</small></div>
+  <div class="tally" aria-label="本局讨伐数量"><img src="./assets/score-blade.png" alt="" draggable="false"><strong><b id="kills">0</b></strong></div>
+  <button id="pause" class="icon" aria-label="暂停游戏">Ⅱ</button>
+ </section>
+ <aside id="announcement" class="hidden" role="status" aria-live="polite"><img id="announcement-image" src="./assets/armin-6m.png" alt="6m级巨人接近！"><span id="announcement-text" class="sr-only">6m级巨人接近！</span></aside>
+ <section id="menu" class="menu">
+  <div class="menu-content">
+  <span id="mode-tag" class="tag">人类反击作战 · 普通模式</span>
+  <h1>越过恐惧，向巨人拔刀。</h1>
+  <p class="menu-intro">城墙不能替你战斗。瞄准后颈，夺回前进的路。</p>
+  <div class="mode-panel"><label for="mode">选择作战</label><select id="mode" aria-describedby="mode-description"><option value="normal">普通模式 · 初阵</option><option value="hard">困难模式 · 3 点生命</option><option value="expert">极限模式 · 1 点生命</option><option value="smile">利威尔清扫 · 兵长专属</option><option value="musou">兵长无双 · 兵长专属</option></select><p id="mode-description">5 点生命。听完阿尔敏的播报，迎击下一只巨人。</p></div>
+  <div class="progress-panel"><div><span>累计讨伐</span><strong><b id="progress-total">0</b> 只</strong></div><div class="unlock-track"><span id="progress-label">再讨伐 100 只，三笠参战</span><div class="progress-bar"><i id="progress-fill"></i></div></div></div>
+  <fieldset><legend>决定这次出击的人选</legend><div class="characters">
+   <button data-character="eren" class="selected" aria-pressed="true"><img src="./assets/eren-portrait.png" alt=""><span>艾伦<small>EREN</small></span><em id="char-status-eren">已在待命</em></button>
+   <button data-character="mikasa" aria-pressed="false"><img src="./assets/mikasa-portrait.png" alt=""><span>三笠<small>MIKASA</small></span><em id="char-status-mikasa">累计 100 只解锁</em></button>
+   <button data-character="levi" aria-pressed="false"><img src="./assets/levi-portrait.png" alt=""><span>利威尔 · 兵长<small>LEVI</small></span><em id="char-status-levi">累计 500 只解锁</em></button>
+  </div></fieldset>
+  <div class="skill-panel"><div class="skill-heading"><span>决胜招式</span><strong id="skill-name">巨人化 · 拳击</strong></div><p id="skill-description">集齐五星，化身巨人。以怒涛般的拳击，撕开绝望的包围。</p><small id="skill-stats">无双基础 3 秒 · 连打可延长</small></div>
+  </div>
+  <button id="start" class="primary" disabled>正在准备装备…</button>
+  <div class="menu-meta"><span><span id="best-label">最佳战果</span> <b id="best">0</b></span><button id="help" class="text-button">操作说明</button></div>
+  <p id="load-error" class="hidden" role="alert"></p>
+ </section>
+ <footer id="menu-footer">为尚未看见的世界，继续前进。 · 网页重制</footer>
+ <div id="controls" class="hidden"><span id="control-note">点击前方城墙或巨人，连续借力</span><button id="fever" class="hidden"><strong>连打！</strong><small>连续点击延长无双 · E</small><i id="fever-meter"></i></button></div>
+ <div id="toast" class="hidden" role="status"></div>
+ <section id="pause-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title"><div class="dialog"><span class="tag">PAUSED</span><h2 id="pause-title">暂时休整</h2><p>播报和战斗都会暂停。</p><button id="resume" class="primary">继续作战</button><button id="back-menu" class="secondary">返回角色选择</button></div></section>
+ <section id="over-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="over-title"><div class="dialog"><span class="tag">MISSION REPORT</span><h2 id="over-title">本次作战结束</h2><div id="new-record" class="hidden">新的个人纪录</div><div class="result"><strong id="result-kills">0</strong><span id="result-unit">战果</span></div><p id="result-time"></p><button id="retry" class="primary">再次出发</button><button id="over-menu" class="secondary">更换角色</button></div></section>
+ <section id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="dialog manual"><span class="tag">FIELD MANUAL</span><h2 id="help-title">立体机动操作</h2>
+  <h3>点击发射，连续借力</h3><p>点击角色前方的城墙或巨人发射钩索。松手不会断索；钩索到达后才开始牵引。再次点击可以换锚点，越过锚点后自动收索。</p>
+  <h3>接近后颈，自动斩击</h3><p>借城墙抬高位置，从巨人背后靠近后颈。避开身体，每讨伐一体计一体，获得一颗星。</p>
+  <h3>听完播报，再迎敌</h3><p>普通模式每次只出现一只巨人。阿尔敏在顶部提示 2.5 秒，结束后下一只才登场。集齐五星自动进入无双，此时连续点击“连打”延长时间。</p>
+  <h3>困难与极限</h3><p>困难模式有 3 点生命，极限模式只有 1 点。敌人组合相同：普通巨人 30%、15m 巨人 30%、超大型巨人 20%、奇行种 10%、铠之巨人 10%。奇行种沿出现时的高度突进，铠之巨人贴地冲撞；这两种敌人无法斩杀，要避让。超大型巨人计 3 份战果，累计讨伐仍按实际只数记录。</p>
+  <h3>兵长的两项专属作战</h3><p>利威尔清扫：穿扫除装束，击中脸部擦出笑脸，清理 100 个目标过关。目标静止，每组 5 个，另有机会出现 50 个。兵长无双：每组 5 只巨人密集登场，持续迎战。两项均不积累无双星；“兵长无双”模式与普通战斗中的五星无双技能是不同玩法。</p>
+  <h3>解锁战友，各有绝技</h3><p>本网页版按累计讨伐解锁：100 只解锁三笠，500 只解锁兵长及两项专属作战。艾伦巨人化拳击、三笠连续斩击、兵长飞刃起手接高速回旋斩。兵长无双技能基础 5 秒，另两位为 3 秒，均可连打延长。</p><p class="muted">解锁流程按累计讨伐改编；原版两项专属模式通过活动奖励开放。各模式纪录独立保存，累计进度共用，保存在本机。</p>
+  <p class="muted">鼠标 / 触屏：点击发射 · P / Esc：暂停 · E：无双中连打<br>电脑空格可向鼠标位置发射。建议竖屏游玩。</p><button id="close-help" class="primary">知道了</button></div></section>
+ <noscript><div class="modal">请启用 JavaScript 后游玩。</div></noscript>
+</main>
+</body>
+</html>
+
