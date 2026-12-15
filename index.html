@@ -40,7 +40,7 @@
   <div class="skill-panel"><div class="skill-heading"><span>决胜招式</span><strong id="skill-name">巨人化 · 拳击</strong></div><p id="skill-description">集齐五星，化身巨人。以怒涛般的拳击，撕开绝望的包围。</p><small id="skill-stats">无双基础 3 秒 · 连打可延长</small></div>
   </div>
   <button id="start" class="primary" disabled>正在准备装备…</button>
-  <div class="menu-meta"><span><span id="best-label">最佳战果</span> <b id="best">0</b></span><button id="help" class="text-button">操作说明</button></div>
+  <div class="menu-meta"><span><span id="best-label">最佳战果</span> <b id="best">0</b></span><button type="button" id="exportOld" class="text-button" style="min-height:32px">迁移存档</button><button id="help" class="text-button">操作说明</button></div>
   <p id="load-error" class="hidden" role="alert"></p>
  </section>
  <footer id="menu-footer">为尚未看见的世界，继续前进。 · 网页重制</footer>
@@ -58,6 +58,36 @@
   <p class="muted">鼠标 / 触屏：点击发射 · P / Esc：暂停 · E：无双中连打<br>电脑空格可向鼠标位置发射。建议竖屏游玩。</p><button id="close-help" class="primary">知道了</button></div></section>
  <noscript><div class="modal">请启用 JavaScript 后游玩。</div></noscript>
 </main>
+
+<dialog id="exportDialog" style="background:#29382a;color:#f4eacb;border:1px solid #b4aa7f;border-radius:8px;width:min(90vw,410px);padding:25px">
+ <h2>迁移存档</h2>
+ <p>复制下方存档码，再到新网址点「迁移存档」并粘贴。只包含本机的累计讨伐和最高纪录。</p>
+ <textarea id="exportText" rows="4" readonly aria-label="当前存档码" style="width:100%;background:#1a2b20;color:#ffe4a2;border:1px solid #8a8258;border-radius:4px;font:16px/1.5 monospace;resize:none;padding:10px"></textarea>
+ <p id="exportStatus" role="status" style="min-height:24px;font-size:13px;margin:4px 0"></p>
+ <button type="button" id="copyOld" class="primary">复制当前存档码</button>
+ <button type="button" id="doneOld" class="secondary">返回</button>
+</dialog>
+<script>
+(function(){
+ const by=id=>document.getElementById(id),modal=by('exportDialog'),field=by('exportText'),status=by('exportStatus');
+ const count=n=>Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n):0;
+ function read(key){const data=JSON.parse(localStorage.getItem(key)||'{}');return data||{};}
+ by('exportOld').onclick=()=>{
+  try{
+   const record=read('titan-wire-classic-records-v2'),modes=read('titan-wire-mode-records-v1'),progress=read('titan-wire-progress-v1');
+   const chars=['eren','mikasa','levi'],normal=chars.map(k=>count(record[k]));
+   const total=progress.version===1?count(progress.total):normal.reduce((n,x)=>n+x,0);
+   const values=[total,...normal,...['hard','expert','smile','musou'].flatMap(m=>chars.map(k=>count(modes[m+':'+k])))];
+   const data='tw1-'+values.map(n=>n.toString(36)).join('.');
+   let sum=0;for(const c of data)sum=(sum*31+c.charCodeAt(0))%46656;
+   field.value=data+'-'+sum.toString(36).padStart(3,'0');status.textContent='当前累计讨伐 '+total+' 只。';
+   by('copyOld').disabled=false;
+  }catch(_){field.value='';status.textContent='读不到存档。请在原来游玩的浏览器中打开。';by('copyOld').disabled=true;}
+  modal.showModal();
+ };
+ by('copyOld').onclick=async()=>{field.focus();field.select();try{await navigator.clipboard.writeText(field.value);status.textContent='已复制，请在新网址导入。';}catch(_){status.textContent='请长按选中的存档码，选择复制。';}};
+ by('doneOld').onclick=()=>modal.close();
+})();
+</script>
 </body>
 </html>
-
